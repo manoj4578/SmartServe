@@ -395,7 +395,9 @@ export async function getApprovedProviders(req, res) {
     //   3. More completed_jobs
     //   4. Provider user_id ascending
     query += `
-      GROUP BY pp.id
+      GROUP BY
+        pp.id, pp.user_id, pp.bio, pp.avatar_url, pp.experience_years, pp.hourly_rate,
+        pp.city, pp.state, pp.is_available, pp.availability_note, u.name
       ORDER BY
         ranking_score DESC,
         COALESCE(MAX(r_agg.raw_avg_rating), 0) DESC,

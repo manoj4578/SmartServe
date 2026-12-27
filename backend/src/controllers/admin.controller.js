@@ -66,7 +66,10 @@ export const getPendingProviders = async (req, res) => {
       LEFT JOIN provider_services ps ON pp.id = ps.provider_id AND ps.is_active = TRUE
       LEFT JOIN services s ON ps.service_id = s.id AND s.is_active = TRUE
       WHERE pp.approval_status = 'pending'
-      GROUP BY pp.id
+      GROUP BY
+        pp.id, pp.user_id, u.name, u.email, u.phone, pp.experience_years,
+        pp.hourly_rate, pp.city, pp.state, pp.pincode, pp.bio,
+        pp.approval_status, pp.id_proof_url, pp.created_at
       ORDER BY pp.created_at DESC
     `);
 
@@ -106,7 +109,10 @@ export const getApprovedProviders = async (req, res) => {
       LEFT JOIN provider_services ps ON pp.id = ps.provider_id AND ps.is_active = TRUE
       LEFT JOIN services s ON ps.service_id = s.id AND s.is_active = TRUE
       WHERE pp.approval_status = 'approved'
-      GROUP BY pp.id
+      GROUP BY
+        pp.id, pp.user_id, u.name, u.email, u.phone, pp.experience_years,
+        pp.hourly_rate, pp.city, pp.state, pp.is_available,
+        pp.approval_status, pp.approved_at, admin_u.name
       ORDER BY pp.approved_at DESC
     `);
 
