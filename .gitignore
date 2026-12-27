@@ -1,0 +1,29 @@
+# ── Secrets & Environment Files (NEVER commit!) ─────────────────────────────
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# ── Dependencies & Build Outputs ─────────────────────────────────────────────
+node_modules/
+dist/
+build/
+coverage/
+
+# ── Private User Uploads & Logs ──────────────────────────────────────────────
+backend/uploads/
+uploads/
+*.log
+npm-debug.log*
+
+# ── Local Password PDFs / Personal Reports / Artifacts ──────────────────────
+SmartServe_Demo_Accounts.pdf
+presentation/
+*.tmp
+
+# ── OS & IDE Files ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

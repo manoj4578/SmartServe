@@ -1,0 +1,25 @@
+{
+  "name": "smartserve",
+  "version": "1.0.0",
+  "description": "SmartServe - On-Demand Home Services Platform",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "seed:demo": "npm --prefix backend run seed:demo"
+  },
+  "keywords": [
+    "on-demand-services",
+    "home-services",
+    "react",
+    "nodejs",
+    "mysql",
+    "socketio"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
