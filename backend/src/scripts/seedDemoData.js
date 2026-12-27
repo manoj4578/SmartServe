@@ -318,8 +318,8 @@ const run = async () => {
           stats.providersSkipped++;
         } else {
           const [uIns] = await connection.query(
-            `INSERT INTO users (name, email, password, phone, role, is_active)
-             VALUES (?, ?, ?, ?, 'provider', 1)`,
+            `INSERT INTO users (name, email, password, phone, role, is_active, email_verified_at)
+             VALUES (?, ?, ?, ?, 'provider', 1, NOW())`,
             [prov.name, prov.email, passwordHash, prov.phone]
           );
           userId = uIns.insertId;
@@ -410,8 +410,8 @@ const run = async () => {
           stats.customersSkipped++;
         } else {
           const [uIns] = await connection.query(
-            `INSERT INTO users (name, email, password, phone, role, is_active)
-             VALUES (?, ?, ?, ?, 'customer', 1)`,
+            `INSERT INTO users (name, email, password, phone, role, is_active, email_verified_at)
+             VALUES (?, ?, ?, ?, 'customer', 1, NOW())`,
             [cust.name, cust.email, passwordHash, cust.phone]
           );
           userId = uIns.insertId;
