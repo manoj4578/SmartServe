@@ -10,13 +10,23 @@ const getDefaultApiUrl = () => {
 const API_BASE_URL = import.meta.env.VITE_API_URL || getDefaultApiUrl();
 
 // Central Axios instance for all HTTP requests to backend
+// 45s timeout accommodates Render Free Tier cold starts (~30-40s wake-up)
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 45000,
 });
+
+/**
+ * Fire-and-forget wake-up ping so a sleeping Render backend starts booting
+ * as soon as a visitor opens the site. Never throws or affects auth state.
+ */
+export const wakeUpBackend = () => {
+  if (typeof fetch !== 'function') return;
+  fetch(`${API_BASE_URL}/ping`, { method: 'GET', cache: 'no-store' }).catch(() => {});
+};
 
 // Request Interceptor: Attach JWT Token if stored
 api.interceptors.request.use(

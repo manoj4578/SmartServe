@@ -13,6 +13,11 @@ import rewardRoutes from './reward.routes.js';
 
 const apiRouter = Router();
 
+// Lightweight wake-up / keep-alive ping (zero DB load — safe for UptimeRobot & cold-start pre-warm)
+apiRouter.get('/ping', (req, res) => {
+  res.status(200).json({ ok: true, ts: Date.now() });
+});
+
 // API Modules
 apiRouter.use('/health', healthRoutes);
 apiRouter.use('/auth', authRoutes);

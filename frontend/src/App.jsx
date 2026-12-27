@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { wakeUpBackend } from './services/api';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -138,6 +139,10 @@ function AppShell() {
   useNavbarScroll();
   useRouteScroll();
   useCopyProtection();
+
+  useEffect(() => {
+    wakeUpBackend();
+  }, []);
 
   return (
     <div className="app-shell">
