@@ -1,6 +1,6 @@
-import nodemailer from 'nodemailer';
 import { env } from '../config/environment.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
+import { sendEmail, isMailConfigured } from '../utils/mailer.js';
 
 const escapeHtml = (str = '') =>
   String(str)
@@ -10,22 +10,9 @@ const escapeHtml = (str = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const isMailConfigured = () => Boolean(env.mail.user && env.mail.pass);
-
-const createTransporter = () =>
-  nodemailer.createTransport({
-    host: env.mail.host,
-    port: env.mail.port,
-    secure: env.mail.secure,
-    auth: {
-      user: env.mail.user,
-      pass: env.mail.pass,
-    },
-  });
-
 /**
  * POST /api/v1/contact
- * Sends a user query directly to the SmartServe support inbox via SMTP.
+ * Sends a user query directly to the SmartServe support inbox via HTTPS API or SMTP.
  */
 export const submitContactQuery = async (req, res) => {
   const name = String(req.body.name || '').trim();
@@ -34,26 +21,24 @@ export const submitContactQuery = async (req, res) => {
   const message = String(req.body.message || '').trim();
 
   if (!isMailConfigured()) {
-    console.warn('[CONTACT] Email delivery skipped: SMTP_USER or SMTP_PASS is not configured in backend/.env.');
+    console.warn('[CONTACT] Email delivery skipped: no email provider configured.');
     return sendError(
       res,
-      'Email service is not configured on the server yet. Please add SMTP_USER and SMTP_PASS (Gmail App Password) in backend/.env and restart the backend.',
+      'Email service is not configured on the server yet. Please configure BREVO_API_KEY (recommended on Render) or SMTP_USER/SMTP_PASS.',
       503
     );
   }
 
   try {
-    const transporter = createTransporter();
-
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safeTopic = escapeHtml(topic);
     const safeMessage = escapeHtml(message).replace(/\n/g, '<br />');
 
-    await transporter.sendMail({
-      from: `"SmartServe Support" <${env.mail.user}>`,
+    await sendEmail({
+      fromName: 'SmartServe Support',
       to: env.mail.receiver,
-      replyTo: `"${name}" <${email}>`,
+      replyTo: { name, email },
       subject: `[SmartServe] ${topic} from ${name}`,
       text: `New query from SmartServe Contact Us page:\n\nName: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`,
       html: `

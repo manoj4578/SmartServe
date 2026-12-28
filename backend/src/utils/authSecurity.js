@@ -1,7 +1,6 @@
 import crypto from 'crypto';
-import nodemailer from 'nodemailer';
-import { env } from '../config/environment.js';
 import { sendError } from './apiResponse.js';
+import { sendEmail, isMailConfigured } from './mailer.js';
 
 // Common disposable / throwaway email domains blocked at registration
 const DISPOSABLE_DOMAINS = new Set([
@@ -85,28 +84,18 @@ const escapeHtml = (str = '') =>
     .replace(/'/g, '&#39;');
 
 /**
- * Send 6-digit email verification OTP via configured Gmail SMTP (Nodemailer)
+ * Send 6-digit email verification OTP via HTTPS API (Brevo/Resend) or SMTP fallback
  */
 export const sendVerificationOtpEmail = async ({ to, name, otp }) => {
-  if (!env.mail.user || !env.mail.pass) {
+  if (!isMailConfigured()) {
     throw new Error('MAIL_NOT_CONFIGURED');
   }
-
-  const transporter = nodemailer.createTransport({
-    host: env.mail.host,
-    port: env.mail.port,
-    secure: env.mail.secure,
-    auth: {
-      user: env.mail.user,
-      pass: env.mail.pass,
-    },
-  });
 
   const safeName = escapeHtml(name || 'there');
   const safeOtp = escapeHtml(otp);
 
-  await transporter.sendMail({
-    from: `"SmartServe" <${env.mail.user}>`,
+  await sendEmail({
+    fromName: 'SmartServe',
     to,
     subject: `${otp} is your SmartServe verification code`,
     text: `Hi ${name || 'there'},\n\nYour SmartServe email verification code is: ${otp}\n\nThis code is valid for ${OTP_EXPIRY_MINUTES} minutes. Do not share it with anyone.\n\nIf you did not create a SmartServe account, please ignore this email.`,

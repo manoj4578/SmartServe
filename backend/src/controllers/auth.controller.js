@@ -1,11 +1,11 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import nodemailer from 'nodemailer';
 import pool from '../config/db.js';
 import { env } from '../config/environment.js';
 import { generateToken } from '../utils/token.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
 import { verifyGoogleIdToken } from '../utils/googleAuth.js';
+import { sendEmail, isMailConfigured } from '../utils/mailer.js';
 import {
   OTP_EXPIRY_MINUTES,
   OTP_MAX_ATTEMPTS,
@@ -46,21 +46,11 @@ const escapeHtml = (str = '') =>
     .replace(/'/g, '&#39;');
 
 const sendResetEmail = async ({ to, name, resetUrl }) => {
-  const transporter = nodemailer.createTransport({
-    host: env.mail.host,
-    port: env.mail.port,
-    secure: env.mail.secure,
-    auth: {
-      user: env.mail.user,
-      pass: env.mail.pass,
-    },
-  });
-
   const safeName = escapeHtml(name || 'there');
   const safeUrl = escapeHtml(resetUrl);
 
-  await transporter.sendMail({
-    from: `"SmartServe" <${env.mail.user}>`,
+  await sendEmail({
+    fromName: 'SmartServe',
     to,
     subject: 'Reset your SmartServe password',
     text: `Hi ${name || 'there'},\n\nWe received a request to reset your SmartServe password.\n\nUse this link (valid for 15 minutes):\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.`,
@@ -617,7 +607,7 @@ export const forgotPassword = async (req, res, next) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
 
-    if (!env.mail.user || !env.mail.pass) {
+    if (!isMailConfigured()) {
       return sendError(
         res,
         'Password reset email service is not configured on the server yet.',

@@ -60,13 +60,17 @@ export const env = {
   },
 
   mail: {
+    brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
+    resendApiKey: (process.env.RESEND_API_KEY || '').trim(),
+    fromEmail: (process.env.MAIL_FROM_EMAIL || '').trim(),
+    fromName: (process.env.MAIL_FROM_NAME || 'SmartServe').trim(),
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT) || 465,
     secure: process.env.SMTP_SECURE
       ? process.env.SMTP_SECURE === 'true'
       : Number(process.env.SMTP_PORT || 465) === 465,
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
+    user: (process.env.SMTP_USER || '').trim(),
+    pass: (process.env.SMTP_PASS || '').trim(),
     receiver: process.env.CONTACT_RECEIVER_EMAIL || 'gangwarmanoj2003@gmail.com',
   },
 
